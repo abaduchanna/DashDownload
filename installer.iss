@@ -1,15 +1,15 @@
-; DashHaul v1.5.0 — 3SVerse multi-segment download accelerator for Windows
-; Per-user installer (no admin). Auto-installs the DashHaul Downloader extension
+; DashDownload v1.5.0 — 3SVerse multi-segment download accelerator for Windows
+; Per-user installer (no admin). Auto-installs the DashDownload extension
 ; browser extension into current and future supported Chromium browsers +
-; Firefox via persistent per-user policies, registers the dashhaul:// protocol (legacy boltget:// links still open the app), and writes a
-; diagnostic log to %LOCALAPPDATA%\3SVerse\DashHaul\install.log
+; Firefox via persistent per-user policies, registers the dashdownload:// protocol (legacy boltget:// links still open the app), and writes a
+; diagnostic log to %LOCALAPPDATA%\3SVerse\DashDownload\install.log
 
-#define AppName "DashHaul Downloader"
-#define AppVer "1.5.0"
+#define AppName "DashDownload"
+#define AppVer "1.6.0"
 #define ExtId "kdgcblhighhdbplaechmiglmlbaflkil"
-#define ExtUpdateUrl "https://abaduchanna.github.io/DashHaul/update.xml"
+#define ExtUpdateUrl "https://abaduchanna.github.io/DashDownload/update.xml"
 #define ExtSources "https://abaduchanna.github.io/*"
-#define FfXpiUrl "https://abaduchanna.github.io/DashHaul/DashHaul.xpi"
+#define FfXpiUrl "https://abaduchanna.github.io/DashDownload/DashDownload.xpi"
 
 [Setup]
 AppId={{6E2F1C44-9A83-4D17-B55B-9C1E2F3A4B5C}}
@@ -17,11 +17,11 @@ AppName={#AppName}
 AppVersion={#AppVer}
 AppPublisher=3SVerse
 AppPublisherURL=https://www.3sverse.com
-DefaultDirName={localappdata}\Programs\DashHaul
-DefaultGroupName=DashHaul
-UninstallDisplayIcon={app}\DashHaul.exe
+DefaultDirName={localappdata}\Programs\DashDownload
+DefaultGroupName=DashDownload
+UninstallDisplayIcon={app}\DashDownload.exe
 OutputDir=Output
-OutputBaseFilename=DashHaul_v{#AppVer}_Setup
+OutputBaseFilename=DashDownload_v{#AppVer}_Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -29,7 +29,7 @@ PrivilegesRequired=lowest
 CloseApplications=no
 
 [Files]
-Source: "dist\DashHaul.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "dist\DashDownload.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "dist\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "dist\README.md"; DestDir: "{app}"; Flags: ignoreversion
 ; unpacked extension for the in-app "Load unpacked" route (Options > Browser extension)
@@ -45,25 +45,26 @@ Type: files; Name: "{group}\GrabStorm.lnk"
 Type: files; Name: "{userdesktop}\GrabStorm.lnk"
 
 [Icons]
-Name: "{group}\DashHaul"; Filename: "{app}\DashHaul.exe"
-Name: "{userdesktop}\DashHaul"; Filename: "{app}\DashHaul.exe"; Tasks: desktopicon
+Name: "{group}\DashDownload"; Filename: "{app}\DashDownload.exe"
+Name: "{userdesktop}\DashDownload"; Filename: "{app}\DashDownload.exe"; Tasks: desktopicon
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional icons:"
-Name: "browserinteg"; Description: "Auto-install DashHaul Downloader extension in current and future supported browsers"; GroupDescription: "Browser integration:"; Flags: checkedonce
+Name: "browserinteg"; Description: "Auto-install DashDownload extension in current and future supported browsers"; GroupDescription: "Browser integration:"; Flags: checkedonce
 
 [Registry]
-Root: HKCU; Subkey: "Software\Classes\dashhaul"; ValueType: string; ValueData: "URL:DashHaul Protocol"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\dashhaul"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\dashhaul\DefaultIcon"; ValueType: string; ValueData: "{app}\DashHaul.exe,0"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\dashhaul\shell\open\command"; ValueType: string; ValueData: """{app}\DashHaul.exe"" ""%1"""; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\boltget\shell\open\command"; ValueType: string; ValueData: """{app}\DashHaul.exe"" ""%1"""; Flags: uninsdeletekey
-; old grabstorm:// and boltget:// links from pre-rename extensions still open DashHaul
-Root: HKCU; Subkey: "Software\Classes\grabstorm\shell\open\command"; ValueType: string; ValueData: """{app}\BoltGet.exe"" ""%1"""; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\3SVerse\DashHaul"; ValueType: string; ValueName: "AppPath"; ValueData: "{app}\DashHaul.exe"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\dashdownload"; ValueType: string; ValueData: "URL:DashDownload Protocol"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\dashdownload"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\dashdownload\DefaultIcon"; ValueType: string; ValueData: "{app}\DashDownload.exe,0"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\dashdownload\shell\open\command"; ValueType: string; ValueData: """{app}\DashDownload.exe"" ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\boltget\shell\open\command"; ValueType: string; ValueData: """{app}\DashDownload.exe"" ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\dashhaul\shell\open\command"; ValueType: string; ValueData: """{app}\DashDownload.exe"" ""%1"""; Flags: uninsdeletekey
+; old dashhaul://, grabstorm:// and boltget:// links from pre-rename extensions still open DashDownload
+Root: HKCU; Subkey: "Software\Classes\grabstorm\shell\open\command"; ValueType: string; ValueData: """{app}\DashDownload.exe"" ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\3SVerse\DashDownload"; ValueType: string; ValueName: "AppPath"; ValueData: "{app}\DashDownload.exe"; Flags: uninsdeletekey
 
 [Run]
-Filename: "{app}\DashHaul.exe"; Description: "Launch DashHaul"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\DashDownload.exe"; Description: "Launch DashDownload"; Flags: nowait postinstall skipifsilent
 
 [Code]
 const
@@ -154,10 +155,10 @@ procedure KillRunningApp;
 var
   wnd: HWND;
 begin
-  wnd := FindWindowByClassName('3SVerseDashHaul');
+  wnd := FindWindowByClassName('3SVerseDashDownload');
   if wnd <> 0 then
   begin
-    LogLine('DashHaul was running - asked it to close.');
+    LogLine('DashDownload was running - asked it to close.');
     PostMessage(wnd, WM_QUIT_V, 0, 0);
     Sleep(900);
   end;
@@ -171,9 +172,9 @@ var
 begin
   if CurStep <> ssPostInstall then Exit;
   InitBrowserArrays;
-  LogFile := ExpandConstant('{localappdata}') + '\3SVerse\DashHaul\install.log';
+  LogFile := ExpandConstant('{localappdata}') + '\3SVerse\DashDownload\install.log';
   ForceDirectories(ExtractFilePath(LogFile));
-  LogLine('=== DashHaul install ' + GetDateTimeString('yyyy/mm/dd hh:nn:ss', '-', ':') + ' ===');
+  LogLine('=== DashDownload install ' + GetDateTimeString('yyyy/mm/dd hh:nn:ss', '-', ':') + ' ===');
 
   KillRunningApp;
 
@@ -190,7 +191,7 @@ begin
     b := DetectBrowser(i);
     { Provision every supported policy root, even when the browser is not yet
       installed. Chromium browsers read it on launch, so later installations
-      receive the extension automatically without rerunning BoltGet Setup. }
+      receive the extension automatically without rerunning Setup. }
     WriteChromiumPolicy(ChromiumRoots[i]);
     if b <> '' then
     begin
@@ -238,9 +239,9 @@ var
 begin
   if CurUninstallStep <> usPostUninstall then Exit;
   InitBrowserArrays;
-  LogFile := ExpandConstant('{localappdata}') + '\3SVerse\DashHaul\install.log';
+  LogFile := ExpandConstant('{localappdata}') + '\3SVerse\DashDownload\install.log';
   ForceDirectories(ExtractFilePath(LogFile));
-  LogLine('=== DashHaul uninstall ' + GetDateTimeString('yyyy/mm/dd hh:nn:ss', '-', ':') + ' ===');
+  LogLine('=== DashDownload uninstall ' + GetDateTimeString('yyyy/mm/dd hh:nn:ss', '-', ':') + ' ===');
   for i := 0 to 6 do
   begin
     if RegQueryStringValue(HKEY_CURRENT_USER,
@@ -260,7 +261,7 @@ begin
   end;
   if RegQueryStringValue(HKEY_CURRENT_USER,
       'Software\Policies\Mozilla\Firefox\Extensions\Install', '1', v) and
-     (Pos('DashHaul.xpi', v) > 0) then
+     (Pos('DashDownload.xpi', v) > 0) then
   begin
     RegDeleteValue(HKEY_CURRENT_USER, 'Software\Policies\Mozilla\Firefox\Extensions\Install', '1');
     RegDeleteKeyIfEmpty(HKEY_CURRENT_USER, 'Software\Policies\Mozilla\Firefox\Extensions\Install');

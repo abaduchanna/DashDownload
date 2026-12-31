@@ -1,15 +1,15 @@
-/* DashHaul Downloader — browser extension background worker
+/* DashDownload — browser extension background worker
  * (MV3 service worker in Chromium, background script in Firefox)
  *
  *  - Bridge: talks to the desktop app on 127.0.0.1 (token-paired).
  *  - Takeover: browser downloads of file types worth accelerating are
- *    cancelled and handed to DashHaul (32 connections, resume, queue).
+ *    cancelled and handed to DashDownload (32 connections, resume, queue).
  *  - Detection: every response is classified by URL and Content-Type, so
  *    streams (HLS .m3u8, DASH .mpd) and progressive media are found even
  *    when the page hides them behind blob: players or disables downloads.
  *  - Page mode: "grab this page's video" sends the page URL; the app's
  *    video helper resolves it (sites without a download button).
- *  - Fallback: dashhaul:// protocol when the app is not answering.
+ *  - Fallback: dashdownload:// protocol when the app is not answering.
  *
  * MIT License — (c) 2026 Abad Umair Channa / 3S Verse
  */
@@ -48,7 +48,7 @@ async function probe(force) {
   const now = Date.now();
   if (!force && now - lastProbe < 15000) return online;
   lastProbe = now;
-  for (const p of ['/status/204+dashhaul', '/status/204+dashhaul']) {
+  for (const p of ['/status/204+dashdownload', '/status/204+dashdownload']) {
     try {
       const r = await fetch(base() + p, { cache: 'no-store', signal: AbortSignal.timeout(2000) });
       if (r.status === 204 || r.status === 200) { online = true; return true; }
@@ -86,7 +86,7 @@ async function bridgeAdd(url, meta) {
     try {
       const r = await fetch(base() + '/add', {
         method: 'POST', cache: 'no-store', body, signal: AbortSignal.timeout(5000),
-        headers: { 'Content-Type': 'application/json', 'X-DashHaul-Token': SET.token || '' }
+        headers: { 'Content-Type': 'application/json', 'X-DashDownload-Token': SET.token || '' }
       });
       if (r.ok) return true;
       if (r.status === 403 && i === 0 && (await pairToken())) continue;
@@ -97,7 +97,7 @@ async function bridgeAdd(url, meta) {
 }
 
 function protocolHandOff(url, meta) {
-  const q = `dashhaul://add?u=${encodeURIComponent(url)}&r=${encodeURIComponent(meta.referrer || '')}`;
+  const q = `dashdownload://add?u=${encodeURIComponent(url)}&r=${encodeURIComponent(meta.referrer || '')}`;
   api.tabs.create({ url: q, active: false }).then((t) => setTimeout(() => api.tabs.remove(t.id).catch(() => {}), 4000))
     .catch(() => {});
 }
@@ -196,11 +196,11 @@ api.tabs.onRemoved.addListener((id) => tabMedia.delete(id));
 function menus() {
   api.contextMenus.removeAll(() => {
     const m = (o) => api.contextMenus.create(o, () => void api.runtime.lastError);
-    m({ id: 'bg-link', title: 'Download with DashHaul', contexts: ['link'] });
-    m({ id: 'bg-media', title: 'Download this video with DashHaul', contexts: ['video', 'audio'] });
-    m({ id: 'bg-page', title: "Grab this page's video (DashHaul)", contexts: ['page', 'video', 'frame'] });
-    m({ id: 'bg-sel', title: 'Download selected links with DashHaul', contexts: ['selection'] });
-    m({ id: 'bg-all', title: 'Download all links with DashHaul', contexts: ['page'] });
+    m({ id: 'bg-link', title: 'Download with DashDownload', contexts: ['link'] });
+    m({ id: 'bg-media', title: 'Download this video with DashDownload', contexts: ['video', 'audio'] });
+    m({ id: 'bg-page', title: "Grab this page's video (DashDownload)", contexts: ['page', 'video', 'frame'] });
+    m({ id: 'bg-sel', title: 'Download selected links with DashDownload', contexts: ['selection'] });
+    m({ id: 'bg-all', title: 'Download all links with DashDownload', contexts: ['page'] });
   });
 }
 api.runtime.onInstalled.addListener(menus);

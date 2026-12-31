@@ -1,4 +1,4 @@
-/* DashHaul Downloader — in-page download button
+/* DashDownload — in-page download button
  * A small button appears on any video the pointer is over, even when the
  * site lays transparent overlays on top or blocks right-click. Its menu
  * lists the streams the extension detected for this tab plus
@@ -7,8 +7,8 @@
  */
 (() => {
   'use strict';
-  if (window.__dashhaul) return;
-  window.__dashhaul = true;
+  if (window.__dashdownload) return;
+  window.__dashdownload = true;
   const api = typeof browser !== 'undefined' ? browser : chrome;
 
   let enabled = true;
@@ -31,7 +31,7 @@
   });
 
   /* UI lives in a closed shadow root so page CSS cannot break it */
-  const host = document.createElement('dashhaul-ui');
+  const host = document.createElement('dashdownload-ui');
   host.style.cssText = 'all:initial;position:fixed;z-index:2147483647;top:0;left:0;display:none';
   const root = host.attachShadow({ mode: 'closed' });
   root.innerHTML = `
@@ -52,7 +52,7 @@
     .hd{padding:4px 9px 6px;color:#94a3b8;font-size:11px}
     .ok{padding:7px 9px;color:#86efac}
   </style>
-  <button class="btn" part="btn"><span>&#x2B07;</span><span>DashHaul</span></button>
+  <button class="btn" part="btn"><span>&#x2B07;</span><span>DashDownload</span></button>
   <div class="menu"></div>`;
   const btn = root.querySelector('.btn');
   const menu = root.querySelector('.menu');
@@ -79,7 +79,7 @@
 
   function sendIt(url, mode) {
     api.runtime.sendMessage({ type: 'bg-send', url, mode, referrer: location.href }, () => void api.runtime.lastError);
-    menu.innerHTML = '<div class="ok">Sent to DashHaul</div>';
+    menu.innerHTML = '<div class="ok">Sent to DashDownload</div>';
     setTimeout(() => { menu.classList.remove('open'); hide(); }, 1100);
   }
 
@@ -98,7 +98,7 @@
     api.runtime.sendMessage({ type: 'bg-media' }, (r) => {
       void api.runtime.lastError;
       const list = (r && r.list) || [];
-      menu.innerHTML = '<div class="hd">Download with DashHaul</div>';
+      menu.innerHTML = '<div class="hd">Download with DashDownload</div>';
       const src = target && (target.currentSrc || target.src);
       if (src && /^https?:/i.test(src)) item('FILE', src.split('/').pop().split('?')[0] || src, 0, () => sendIt(src, ''));
       for (const m of list.slice(0, 12)) {

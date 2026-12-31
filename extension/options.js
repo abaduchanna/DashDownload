@@ -1,4 +1,4 @@
-/* DashHaul Downloader — options page */
+/* DashDownload — options page */
 const el = (id) => document.getElementById(id);
 const box = el('auto'), panel = el('panel'), all = el('all');
 const port = el('port'), token = el('token'), status = el('status');
@@ -33,17 +33,17 @@ el('test').addEventListener('click', async () => {
   status.textContent = 'Probing…';
   status.className = '';
   try {
-    const r = await fetch(`http://127.0.0.1:${p}/status/204+dashhaul`,
+    const r = await fetch(`http://127.0.0.1:${p}/status/204+dashdownload`,
       { cache: 'no-store', signal: AbortSignal.timeout(2500) });
     if (r.status === 204 || r.status === 200) {
-      status.textContent = 'DashHaul desktop app is reachable.';
+      status.textContent = 'DashDownload desktop app is reachable.';
       status.className = 'ok';
     } else {
       status.textContent = 'Unexpected response: HTTP ' + r.status;
       status.className = 'bad';
     }
   } catch (e) {
-    status.textContent = 'Not reachable — is DashHaul running?';
+    status.textContent = 'Not reachable — is DashDownload running?';
     status.className = 'bad';
   }
 });

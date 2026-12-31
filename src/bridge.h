@@ -1,4 +1,4 @@
-/* DashHaul Downloader — 3SVerse download accelerator for Windows
+/* DashDownload — 3SVerse download accelerator for Windows
  * bridge.h — loopback HTTP bridge for the browser extension.
  * MIT License — (c) 2026 Abad Umair Channa / 3S Verse
  */

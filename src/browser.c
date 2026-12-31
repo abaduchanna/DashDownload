@@ -1,4 +1,4 @@
-/* DashHaul Downloader — browser.c — put the DashHaul extension into the
+/* DashDownload — browser.c — put the DashDownload extension into the
  * browsers installed on this PC, from inside the app.
  * MIT License — (c) 2026 Abad Umair Channa / 3S Verse
  *
@@ -16,8 +16,8 @@
 #include "browser.h"
 
 #define EXT_ID         L"kdgcblhighhdbplaechmiglmlbaflkil"
-#define EXT_UPDATE_URL L"https://abaduchanna.github.io/DashHaul/update.xml"
-#define EXT_SOURCES    L"https://abaduchanna.github.io/3SVerse_DashHaul/*"
+#define EXT_UPDATE_URL L"https://abaduchanna.github.io/DashDownload/update.xml"
+#define EXT_SOURCES    L"https://abaduchanna.github.io/3SVerse_DashDownload/*"
 
 typedef struct {
     const wchar_t *name;       /* shown to the user                      */
@@ -132,7 +132,7 @@ static void DelPolicy(const wchar_t *policy, const wchar_t *sub)
         return;
     /* only remove the value when it is ours */
     if (RegQueryValueExW(k, L"1", NULL, &type, (BYTE *)v, &cb) == ERROR_SUCCESS && type == REG_SZ &&
-        (wcsstr(v, EXT_ID) || wcsstr(v, L"3SVerse_DashHaul") || wcsstr(v, L"3SVerse_GrabStorm")))
+        (wcsstr(v, EXT_ID) || wcsstr(v, L"3SVerse_DashDownload") || wcsstr(v, L"3SVerse_DashHaul") || wcsstr(v, L"3SVerse_GrabStorm"))
         RegDeleteValueW(k, L"1");
     RegCloseKey(k);
     RegDeleteKeyW(HKEY_CURRENT_USER, key);        /* fails harmlessly if not empty */
@@ -159,7 +159,7 @@ BOOL BrowserExtensionDir(wchar_t *out)
         _snwprintf(m, MAX_PATH + 32, L"%s\\manifest.json", out);
         if (GetFileAttributesW(m) != INVALID_FILE_ATTRIBUTES) return TRUE;
     }
-    /* development layout: build\DashHaul.exe next to ..\extension */
+    /* development layout: build\DashDownload.exe next to ..\extension */
     *p = 0;
     p = wcsrchr(out, L'\\');
     if (!p) return FALSE;

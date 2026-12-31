@@ -1,4 +1,4 @@
-/* DashHaul Downloader — 3SVerse download accelerator for Windows
+/* DashDownload — 3SVerse download accelerator for Windows
  * util.h — settings (registry), formatting (network speeds in BITS: Kb/s, Mb/s),
  * filename/URL helpers. MIT License — (c) 2026 Abad Umair Channa / 3S Verse
  */
@@ -7,10 +7,12 @@
 
 #include <windows.h>
 
-#define SETTINGS_KEY     L"Software\\3SVerse\\DashHaul"
-#define SETTINGS_KEY_OLD L"Software\\3SVerse\\BoltGet"    /* migrated once (GrabStorm was migrated to BoltGet first) */
-#define APP_DATA_DIR     L"3SVerse\\DashHaul"               /* under %LOCALAPPDATA% */
-#define APP_DATA_DIR_OLD L"3SVerse\\BoltGet"
+#define SETTINGS_KEY       L"Software\\3SVerse\\DashDownload"
+#define SETTINGS_KEY_OLD   L"Software\\3SVerse\\DashHaul"      /* v1.5.x users */
+#define SETTINGS_KEY_OLDER L"Software\\3SVerse\\BoltGet"      /* v1.4.x users (GrabStorm landed in BoltGet first) */
+#define APP_DATA_DIR       L"3SVerse\\DashDownload"             /* under %LOCALAPPDATA% */
+#define APP_DATA_DIR_OLD   L"3SVerse\\DashHaul"
+#define APP_DATA_DIR_OLDER L"3SVerse\\BoltGet"
 
 /* One-time move of settings + queue from the BoltGet era (GrabStorm users already landed in BoltGet). */
 void MigrateLegacyData(void);

@@ -1,4 +1,4 @@
-/* DashHaul Downloader — engine.c — multi-segment HTTP(S) download engine (WinHTTP)
+/* DashDownload — engine.c — multi-segment HTTP(S) download engine (WinHTTP)
  * Dynamic file segmentation (a finished connection steals the tail of the
  * largest remaining segment, the classic download-manager technique),
  * .gstmeta resume, retry with backoff, queue with max-active scheduling.
@@ -321,7 +321,7 @@ static BOOL CrackUrl(const wchar_t *url, URLPARTS *up)
 
 static HINTERNET OpenSession(void)
 {
-    HINTERNET s = WinHttpOpen(L"Mozilla/5.0 (Windows NT 10.0; Win64; x64) DashHaul/1.5", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
+    HINTERNET s = WinHttpOpen(L"Mozilla/5.0 (Windows NT 10.0; Win64; x64) DashDownload/1.6", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
                               WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (s) WinHttpSetTimeouts(s, 10000, 15000, 15000, 40000);
     return s;

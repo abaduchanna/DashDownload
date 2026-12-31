@@ -1,4 +1,4 @@
-/* BoltGet Downloader — util.c — settings, formatting, helpers
+/* DashDownload — util.c — settings, formatting, helpers
  * MIT License — (c) 2026 Abad Umair Channa / 3S Verse
  */
 #define WIN32_LEAN_AND_MEAN
@@ -9,7 +9,7 @@
 #include <wchar.h>
 #include "util.h"
 
-/* ---------------- settings (HKCU\Software\3SVerse\DashHaul) ---------------- */
+/* ---------------- settings (HKCU\Software\3SVerse\DashDownload) ---------------- */
 
 void SettingsSetStr(const wchar_t *name, const wchar_t *val)
 {
@@ -241,7 +241,7 @@ BOOL ExtInListW(const wchar_t *url, const wchar_t *list)
     return FALSE;
 }
 
-/* ---------------- one-time migration from the BoltGet name ---------------- */
+/* ---------------- one-time migration from the DashHaul / BoltGet names ---------------- */
 void MigrateLegacyData(void)
 {
     HKEY k;
@@ -250,7 +250,13 @@ void MigrateLegacyData(void)
         RegCloseKey(k);
         return;                                   /* already on the new name */
     }
+    HKEY src = NULL;
     if (RegOpenKeyExW(HKEY_CURRENT_USER, SETTINGS_KEY_OLD, 0, KEY_READ, &k) == ERROR_SUCCESS) {
+        src = k;
+    } else if (RegOpenKeyExW(HKEY_CURRENT_USER, SETTINGS_KEY_OLDER, 0, KEY_READ, &k) == ERROR_SUCCESS) {
+        src = k;
+    }
+    if (src != NULL) {
         HKEY nk;
         if (RegCreateKeyExW(HKEY_CURRENT_USER, SETTINGS_KEY, 0, NULL, 0, KEY_ALL_ACCESS,
                             NULL, &nk, NULL) == ERROR_SUCCESS) {
@@ -261,6 +267,8 @@ void MigrateLegacyData(void)
     }
     if (!GetEnvironmentVariableW(L"LOCALAPPDATA", base, MAX_PATH)) return;
     _snwprintf(oldq, MAX_PATH, L"%s\\%s\\queue.dat", base, APP_DATA_DIR_OLD);
+    if (GetFileAttributesW(oldq) == INVALID_FILE_ATTRIBUTES)   /* v1.4.x stragglers: BoltGet queue */
+        _snwprintf(oldq, MAX_PATH, L"%s\\%s\\queue.dat", base, APP_DATA_DIR_OLDER);
     _snwprintf(newd, MAX_PATH, L"%s\\3SVerse", base);
     CreateDirectoryW(newd, NULL);
     _snwprintf(newd, MAX_PATH, L"%s\\%s", base, APP_DATA_DIR);

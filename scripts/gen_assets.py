@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DashHaul asset generator — 3SVerse brand (orb + spiral from the xfer design system).
+"""DashDownload asset generator — 3SVerse brand (orb + spiral from the xfer design system).
 Generates: src/res/{logo,spiral,orb}.png (RCDATA embeds), src/res/icon.ico,
 extension/icons/icon{16,32,48,128}.png
 """
