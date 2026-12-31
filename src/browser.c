@@ -132,7 +132,7 @@ static void DelPolicy(const wchar_t *policy, const wchar_t *sub)
         return;
     /* only remove the value when it is ours */
     if (RegQueryValueExW(k, L"1", NULL, &type, (BYTE *)v, &cb) == ERROR_SUCCESS && type == REG_SZ &&
-        (wcsstr(v, EXT_ID) || wcsstr(v, L"3SVerse_DashDownload") || wcsstr(v, L"3SVerse_DashHaul") || wcsstr(v, L"3SVerse_GrabStorm"))
+        (wcsstr(v, EXT_ID) || wcsstr(v, L"3SVerse_DashDownload") || wcsstr(v, L"3SVerse_DashHaul") || wcsstr(v, L"3SVerse_GrabStorm")))
         RegDeleteValueW(k, L"1");
     RegCloseKey(k);
     RegDeleteKeyW(HKEY_CURRENT_USER, key);        /* fails harmlessly if not empty */
