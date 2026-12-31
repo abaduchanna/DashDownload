@@ -1,10 +1,10 @@
-/* BoltGet Downloader resources — icon, version, manifest, brand art (RCDATA) */
+/* DashHaul Downloader resources — icon, version, manifest, brand art (RCDATA) */
 
 1 ICON "res/icon.ico"
 
 1 VERSIONINFO
-FILEVERSION     1,4,0,0
-PRODUCTVERSION  1,4,0,0
+FILEVERSION     1,5,0,0
+PRODUCTVERSION  1,5,0,0
 FILEOS          0x40004L
 FILETYPE        0x1L
 BEGIN
@@ -12,12 +12,12 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "FileDescription",  "BoltGet Downloader - 3SVerse download accelerator"
-            VALUE "FileVersion",      "1.4.1.0"
-            VALUE "ProductName",      "BoltGet Downloader"
-            VALUE "ProductVersion",   "1.4.1"
+            VALUE "FileDescription",  "DashHaul Downloader - 3SVerse download accelerator"
+            VALUE "FileVersion",      "1.5.0.0"
+            VALUE "ProductName",      "DashHaul Downloader"
+            VALUE "ProductVersion",   "1.5.0"
             VALUE "LegalCopyright",   "MIT License - Copyright (c) 2026 Abad Umair Channa / 3S Verse"
-            VALUE "OriginalFilename", "BoltGet.exe"
+            VALUE "OriginalFilename", "DashHaul.exe"
             VALUE "CompanyName",      "3SVerse"
         END
     END

@@ -1,7 +1,7 @@
-/* 3SVerse BoltGet Downloader v1.4.0 — multi-segment download accelerator for Windows
+/* 3SVerse DashHaul Downloader v1.5.0 — multi-segment download accelerator for Windows
  * MIT License — Copyright (c) 2026 Abad Umair Channa / 3S Verse
  *
- * Clean-room statement: BoltGet is an independent, original implementation
+ * Clean-room statement: DashHaul is an independent, original implementation
  * written from scratch. No code, assets or resources from any other product.
  *
  * Brand system = the 3SVerse xfer design tokens (canvas #07060b, warm text,
@@ -9,7 +9,7 @@
  * cards radius 14, cyan->magenta CTAs, standard 3SVerse footer), dark + light.
  *
  * Engine: WinHTTP, dynamic file segmentation (up to 32 connections), resume
- * via .bgmeta, retry with backoff, queue, clipboard monitor, boltget://
+ * via .bgmeta, retry with backoff, queue, clipboard monitor, dashhaul:// (legacy boltget:// links still open the app)
  * protocol. Browser integration: loopback HTTP bridge (silent capture,
  * token-authed /add, presence probe) + policy-installed extension.
  */
@@ -36,15 +36,15 @@ typedef struct GpGraphics GpGraphics;
 typedef struct GpImage GpImage;
 typedef struct GpImageAttributes GpImageAttributes;
 
-#define APP_TITLEW  L"BoltGet Downloader v1.4.0"
-#define APP_NAMEW   L"BoltGet Downloader"
-#define APP_CLASSW  L"3SVerseBoltGet"
+#define APP_TITLEW  L"DashHaul Downloader v1.5.0"
+#define APP_NAMEW   L"DashHaul Downloader"
+#define APP_CLASSW  L"3SVerseDashHaul"
 #define BTN_CLASSW  L"3SVBtn"
 #define ADD_CLASSW  L"BGAddDlg"
 #define OPT_CLASSW  L"BGOptDlg"
 #define APP_VER_A   L"v1.4.0"
-#define PROTO_W     L"boltget://"
-#define PROTO_OLD_W L"grabstorm://"
+#define PROTO_W     L"dashhaul://"
+#define PROTO_OLD_W L"boltget://"
 
 /* embedded brand art (RCDATA in src/res.rc) */
 #define RES_LOGO    101
@@ -451,7 +451,7 @@ static void PaintTextMono(HDC dc, const WCHAR *s, RECT r, HFONT f,
 }
 
 /* ------------------------------------------------------------------ */
-/* theme persistence (HKCU\Software\3SVerse\GrabStorm)                 */
+/* theme persistence (HKCU\Software\3SVerse\DashHaul)                 */
 /* ------------------------------------------------------------------ */
 static void LoadTheme(void)
 {
@@ -1058,7 +1058,7 @@ static void BridgeToggleText(void)
 }
 
 static const wchar_t *g_afterTxt[4] = {
-    L"When done: do nothing", L"When done: exit BoltGet", L"When done: sleep PC", L"When done: shut down PC" };
+    L"When done: do nothing", L"When done: exit DashHaul", L"When done: sleep PC", L"When done: shut down PC" };
 
 static DWORD WINAPI HelperInstallThread(LPVOID unused)
 {
@@ -1181,8 +1181,8 @@ static LRESULT CALLBACK OptDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         Tips_Add(hwnd, IDC_OMAP,    L"How many different files download at the same time.");
         Tips_Add(hwnd, IDC_ODIR,    L"The folder new downloads are saved to by default.");
         Tips_Add(hwnd, IDC_OBROWSE, L"Pick a different default folder.");
-        Tips_Add(hwnd, IDC_OCLIP,   L"When on, BoltGet notices download links you copy and offers to download them.");
-        Tips_Add(hwnd, IDC_OBRIDGE, L"When on, the BoltGet browser extension can send downloads to this app.");
+        Tips_Add(hwnd, IDC_OCLIP,   L"When on, DashHaul notices download links you copy and offers to download them.");
+        Tips_Add(hwnd, IDC_OBRIDGE, L"When on, the DashHaul browser extension can send downloads to this app.");
         Tips_Add(hwnd, IDC_OPORT,   L"The local port the browser extension talks to. Change it only if another program uses it.");
         Tips_Add(hwnd, IDC_OTOKEN,  L"The secret code the browser extension needs. Keep it private.");
         Tips_Add(hwnd, IDC_OTGEN,   L"Make a new secret code. You must paste it into the browser extension again.");
@@ -1330,7 +1330,7 @@ static LRESULT CALLBACK OptDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             wchar_t rp[300], dir[MAX_PATH];
             int n = BrowserManualInstall(hwnd, rp, 300);
             BrowserExtensionPath(dir);
-            if (n < 0) lstrcpynW(g_optMsg, L"Extension folder not found next to BoltGet.exe - reinstall BoltGet.", 400);
+            if (n < 0) lstrcpynW(g_optMsg, L"Extension folder not found next to DashHaul.exe - reinstall DashHaul.", 400);
             else _snwprintf(g_optMsg, 400, L"Opened extensions page in: %s. Turn on Developer mode, click Load unpacked, "
                                           L"paste the folder (already copied): %s", n ? rp : L"(none)", dir);
             InvalidateRect(hwnd, NULL, FALSE);
@@ -1338,7 +1338,7 @@ static LRESULT CALLBACK OptDlgProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         }
         case IDC_OEXTRM:
             BrowserRemovePolicies();
-            lstrcpynW(g_optMsg, L"BoltGet extension policies removed. Restart browsers.", 400);
+            lstrcpynW(g_optMsg, L"DashHaul extension policies removed. Restart browsers.", 400);
             InvalidateRect(hwnd, NULL, FALSE);
             return 0;
         case IDC_OTGEN: {
@@ -1389,7 +1389,7 @@ static void OpenAddDlg(const wchar_t *url)
 static void OpenOptsDlg(void)
 {
     if (g_hOptDlg) { SetForegroundWindow(g_hOptDlg); return; }
-    g_hOptDlg = CreateWindowW(OPT_CLASSW, L"BoltGet options",
+    g_hOptDlg = CreateWindowW(OPT_CLASSW, L"DashHaul options",
         WS_POPUP | WS_CAPTION | WS_SYSMENU,
         CW_USEDEFAULT, CW_USEDEFAULT, 900, 514,
         g_hMain, NULL, g_hInst, NULL);
@@ -1534,7 +1534,7 @@ static void CopyJobUrl(Job *j)
     }
 }
 
-/* boltget://add?u=...&r=... */
+/* dashhaul://add?u=...&r=... */
 static BOOL ParseProtoUrl(const wchar_t *link, wchar_t *u, int ucap)
 {
     const wchar_t *q = wcschr(link, L'?');
@@ -1609,7 +1609,7 @@ static void PaintHeader(HDC dc)
         x += 14;
     }
     {
-        const WCHAR *p1 = L"BOLTGET ";
+        const WCHAR *p1 = L"DASHHAUL ";
         const WCHAR *p2 = L"DOWNLOADER";
         SIZE s1;
         HGDIOBJ of = SelectObject(dc, g_hH1);
@@ -1900,7 +1900,7 @@ static void AfterQueueDone(HWND hwnd)
     if (act == 1) DestroyWindow(hwnd);
     else if (act == 2) ShellExecuteW(NULL, L"open", L"rundll32.exe", L"powrprof.dll,SetSuspendState 0,1,0", NULL, SW_HIDE);
     else if (act == 3) {
-        ShellExecuteW(NULL, L"open", L"shutdown.exe", L"/s /t 60 /c \"BoltGet: downloads finished\"", NULL, SW_HIDE);
+        ShellExecuteW(NULL, L"open", L"shutdown.exe", L"/s /t 60 /c \"DashHaul: downloads finished\"", NULL, SW_HIDE);
         TrayBalloon(APP_NAMEW, L"Downloads finished - shutting down in 60 s (run 'shutdown /a' to cancel).", NIIF_WARNING);
     }
 }
@@ -2206,7 +2206,7 @@ static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             POINT pt;
             HMENU menu = CreatePopupMenu();
             GetCursorPos(&pt);
-            AppendMenuW(menu, MF_STRING, MNU_SHOW, L"Show BoltGet");
+            AppendMenuW(menu, MF_STRING, MNU_SHOW, L"Show DashHaul");
             AppendMenuW(menu, MF_SEPARATOR, 0, NULL);
             AppendMenuW(menu, MF_STRING, MNU_STARTALL, L"Resume all");
             AppendMenuW(menu, MF_STRING, MNU_STOPALL, L"Stop all");
@@ -2460,15 +2460,15 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrev, LPSTR cmdLine, int nShow)
     g_hInst = hInst;
 
     arg = CommandLineToArgvW(GetCommandLineW(), &na);
-    if (arg && na > 1 && arg[1] && (_wcsnicmp(arg[1], PROTO_W, 10) == 0 || _wcsnicmp(arg[1], PROTO_OLD_W, 12) == 0)) {
+    if (arg && na > 1 && arg[1] && (_wcsnicmp(arg[1], PROTO_W, 12) == 0 || _wcsnicmp(arg[1], PROTO_OLD_W, 10) == 0 || _wcsnicmp(arg[1], L"grabstorm://", 12) == 0)) {
         g_pendingProto = (wchar_t *)HeapAlloc(GetProcessHeap(), 0,
                         (wcslen(arg[1]) + 1) * sizeof(WCHAR));
         if (g_pendingProto) lstrcpyW(g_pendingProto, arg[1]);
     }
     if (arg) LocalFree(arg);
 
-    /* single instance: forward a boltget:// link to the running copy */
-    mtx = CreateMutexW(NULL, TRUE, L"3SVerse_BoltGet_SingleInstance");
+    /* single instance: forward a dashhaul:// link to the running copy */
+    mtx = CreateMutexW(NULL, TRUE, L"3SVerse_DashHaul_SingleInstance");
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         if (g_pendingProto) {
             HWND o = FindWindowW(APP_CLASSW, NULL);

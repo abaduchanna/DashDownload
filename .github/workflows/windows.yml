@@ -1,9 +1,9 @@
-name: Build BoltGet
+name: Build DashHaul
 
 on:
   push:
     branches: [ main, 'fix/**' ]
-    tags: [ 'v*', 'boltget-v*' ]
+    tags: [ 'v*', 'boltget-v*', 'dashhaul-v*' ]
   workflow_dispatch:
 
 permissions:
@@ -34,14 +34,14 @@ jobs:
           windres src\res.rc -O coff -o src\res_res.o
           if ($LASTEXITCODE -ne 0) { throw "windres failed" }
 
-      - name: Compile BoltGet.exe
+      - name: Compile DashHaul.exe
         shell: pwsh
         run: |
-          gcc src\main.c src\engine.c src\util.c src\bridge.c src\hls.c src\tool.c src\browser.c src\res_res.o -o dist\BoltGet.exe `
+          gcc src\main.c src\engine.c src\util.c src\bridge.c src\hls.c src\tool.c src\browser.c src\res_res.o -o dist\DashHaul.exe `
             -mwindows -O1 `
             -lwinhttp -lws2_32 -ladvapi32 -lcomctl32 -lshell32 -lole32 -lgdi32 -luser32 -lbcrypt -lshlwapi -luxtheme -s
           if ($LASTEXITCODE -ne 0) { throw "gcc failed" }
-          Get-Item dist\BoltGet.exe | Select-Object Name,Length
+          Get-Item dist\DashHaul.exe | Select-Object Name,Length
 
       # ext zips are packaged FIRST: installer.iss does not bundle them, but the
       # release job needs the folder layout — keep here for symmetry with dist
@@ -52,8 +52,8 @@ jobs:
           Copy-Item extension\* extchrome\ -Recurse -Exclude manifest.firefox.json
           Copy-Item extension\* extfirefox\ -Recurse -Exclude manifest.json
           Rename-Item extfirefox\manifest.firefox.json manifest.json
-          Compress-Archive -Path extchrome\* -DestinationPath Output\BoltGet_Extension_Chrome.zip -Force
-          Compress-Archive -Path extfirefox\* -DestinationPath Output\BoltGet_Extension_Firefox.zip -Force
+          Compress-Archive -Path extchrome\* -DestinationPath Output\DashHaul_Extension_Chrome.zip -Force
+          Compress-Archive -Path extfirefox\* -DestinationPath Output\DashHaul_Extension_Firefox.zip -Force
 
       - name: Build installer
         shell: pwsh
@@ -65,15 +65,15 @@ jobs:
       - name: Build portable zip
         shell: pwsh
         run: |
-          Compress-Archive -Path dist\* -DestinationPath Output\BoltGet_Portable.zip -Force
+          Compress-Archive -Path dist\* -DestinationPath Output\DashHaul_Portable.zip -Force
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: boltget-build
+          name: dashhaul-build
           if-no-files-found: error
           path: |
-            dist/BoltGet.exe
+            dist/DashHaul.exe
             dist/LICENSE.txt
             dist/README.md
             dist/extension/**
@@ -81,12 +81,12 @@ jobs:
             Output/*.zip
 
   release:
-    if: startsWith(github.ref, 'refs/tags/boltget-v') || startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/dashhaul-v') || startsWith(github.ref, 'refs/tags/boltget-v') || startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     env:
       EXT_ID: kdgcblhighhdbplaechmiglmlbaflkil
-      PAGES_BASE: https://abaduchanna.github.io/3SVerse_BoltGet
+      PAGES_BASE: https://abaduchanna.github.io/DashHaul
     steps:
       - name: Checkout (signing key + CRX3 packer)
         uses: actions/checkout@v4
@@ -106,45 +106,46 @@ jobs:
       - name: Download artifact
         uses: actions/download-artifact@v4
         with:
-          name: boltget-build
+          name: dashhaul-build
           path: artifact
 
       - name: Flatten artifact tree
         run: |
           mkdir -p rel
-          find artifact -type f \( -name "*_Setup.exe" -o -name "*Portable.zip" -o -name "BoltGet_Extension_*.zip" \) -exec mv {} rel/ \;
+          find artifact -type f \( -name "*_Setup.exe" -o -name "*Portable.zip" -o -name "DashHaul_Extension_*.zip" \) -exec mv {} rel/ \;
           ls -la rel/
 
       - name: Pack CRX3 + build hosted update files
         if: env.HAVE_KEY == '1'
         run: |
-          VER="${GITHUB_REF_NAME#boltget-v}"
+          VER="${GITHUB_REF_NAME#dashhaul-v}"
+          VER="${VER#boltget-v}"
           VER="${VER#v}"
           rm -rf stage hosted && mkdir -p stage hosted
-          (cd stage && unzip -q ../rel/BoltGet_Extension_Chrome.zip)
-          python3 scripts/pack_crx3.py stage signing/boltget-ext.pem hosted/BoltGet.crx
-          cp rel/BoltGet_Extension_Firefox.zip hosted/BoltGet.xpi
+          (cd stage && unzip -q ../rel/DashHaul_Extension_Chrome.zip)
+          python3 scripts/pack_crx3.py stage signing/boltget-ext.pem hosted/DashHaul.crx
+          cp rel/DashHaul_Extension_Firefox.zip hosted/DashHaul.xpi
           cat > hosted/update.xml <<XML
           <?xml version="1.0" encoding="UTF-8"?>
           <gupdate xmlns="http://www.google.com/update2/response" protocol="2.0">
             <app appid="${EXT_ID}">
-              <updatecheck codebase="${PAGES_BASE}/BoltGet.crx" version="${VER}" />
+              <updatecheck codebase="${PAGES_BASE}/DashHaul.crx" version="${VER}" />
             </app>
           </gupdate>
           XML
           cat > hosted/index.html <<HTML
           <!doctype html>
           <meta charset="utf-8">
-          <title>BoltGet extension hosting</title>
-          <p>Self-hosted update files for the BoltGet Downloader browser extension (policy-installed by BoltGet Setup).</p>
+          <title>DashHaul extension hosting</title>
+          <p>Self-hosted update files for the DashHaul Downloader browser extension (policy-installed by DashHaul Setup).</p>
           <ul>
             <li><a href="update.xml">update.xml</a></li>
-            <li><a href="BoltGet.crx">BoltGet.crx</a></li>
-            <li><a href="BoltGet.xpi">BoltGet.xpi</a></li>
+            <li><a href="DashHaul.crx">DashHaul.crx</a></li>
+            <li><a href="DashHaul.xpi">DashHaul.xpi</a></li>
           </ul>
           HTML
-          cp hosted/BoltGet.crx hosted/BoltGet.xpi hosted/update.xml rel/
-          python3 scripts/verify_crx3.py hosted/BoltGet.crx signing/boltget-ext.pem
+          cp hosted/DashHaul.crx hosted/DashHaul.xpi hosted/update.xml rel/
+          python3 scripts/verify_crx3.py hosted/DashHaul.crx signing/boltget-ext.pem
           ls -la hosted/
 
       - name: Publish hosted update files (gh-pages)
@@ -168,19 +169,20 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          VER="${TAG#boltget-v}"
+          VER="${TAG#dashhaul-v}"
+          VER="${VER#boltget-v}"
           VER="${VER#v}"
-          NOTES="BoltGet — a free, open multi-segment download accelerator for Windows. Dynamic file segmentation (up to 32 connections), pause/resume with state files, download queue, clipboard monitoring and browser integration. MIT licensed, 100% local, no cloud, no tracking.
+          NOTES="DashHaul — a free, open multi-segment download accelerator for Windows. Dynamic file segmentation (up to 32 connections), pause/resume with state files, download queue, clipboard monitoring and browser integration. MIT licensed, 100% local, no cloud, no tracking.
 
-          **Browser integration:** Setup auto-installs the BoltGet Downloader extension into every installed Chromium browser (Chrome, Edge, Brave, Opera, Vivaldi, Yandex) and Firefox via per-user policies — no store needed, no admin prompt. Restart your browsers once after installing. Uninstalling BoltGet removes the integration cleanly.
+          **Browser integration:** Setup auto-installs the DashHaul Downloader extension into every installed Chromium browser (Chrome, Edge, Brave, Opera, Vivaldi, Yandex) and Firefox via per-user policies — no store needed, no admin prompt. Restart your browsers once after installing. Uninstalling DashHaul removes the integration cleanly.
 
-          - BoltGet_v${VER}_Setup.exe — installer (no admin needed)
-          - BoltGet_Portable.zip — unzip anywhere and run BoltGet.exe
-          - BoltGet.crx + update.xml — self-hosted policy-install source (served at ${PAGES_BASE})
-          - BoltGet.xpi / BoltGet_Extension_Firefox.zip — Firefox add-on (release-channel Firefox requires signed add-ons; load temporarily via about:debugging, or use ESR/Dev where policy install works)
-          - BoltGet_Extension_Chrome.zip — manual option: chrome://extensions > Developer mode > Load unpacked"
+          - DashHaul_v${VER}_Setup.exe — installer (no admin needed)
+          - DashHaul_Portable.zip — unzip anywhere and run DashHaul.exe
+          - DashHaul.crx + update.xml — self-hosted policy-install source (served at ${PAGES_BASE})
+          - DashHaul.xpi / DashHaul_Extension_Firefox.zip — Firefox add-on (release-channel Firefox requires signed add-ons; load temporarily via about:debugging, or use ESR/Dev where policy install works)
+          - DashHaul_Extension_Chrome.zip — manual option: chrome://extensions > Developer mode > Load unpacked"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" rel/* --clobber
           else
-            gh release create "$TAG" rel/* --title "BoltGet ${VER}" --notes "$NOTES"
+            gh release create "$TAG" rel/* --title "DashHaul ${VER}" --notes "$NOTES"
           fi

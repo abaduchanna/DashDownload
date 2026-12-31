@@ -1,4 +1,4 @@
-/* BoltGet Downloader — toolbar popup: media detected on the current tab */
+/* DashHaul Downloader — toolbar popup: media detected on the current tab */
 'use strict';
 const api = typeof browser !== 'undefined' ? browser : chrome;
 const $ = (id) => document.getElementById(id);
@@ -7,7 +7,7 @@ const fmt = (n) => !n ? '' : n > 1 << 30 ? (n / (1 << 30)).toFixed(2) + ' GB'
 
 api.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
   const send = (url, mode) => api.runtime.sendMessage({ type: 'bg-send', url, mode, referrer: tab.url }, (r) => {
-    $('msg').textContent = r && r.ok ? 'Sent to BoltGet.' : 'BoltGet app not reachable - opening it...';
+    $('msg').textContent = r && r.ok ? 'Sent to DashHaul.' : 'DashHaul app not reachable - opening it...';
   });
   api.runtime.sendMessage({ type: 'bg-status' }, (r) => { if (r && r.online) $('dot').classList.add('on'); });
   api.runtime.sendMessage({ type: 'bg-media', tabId: tab.id }, (r) => {

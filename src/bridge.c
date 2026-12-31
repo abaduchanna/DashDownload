@@ -1,14 +1,14 @@
-/* BoltGet Downloader — 3SVerse download accelerator for Windows
+/* DashHaul Downloader — 3SVerse download accelerator for Windows
  * bridge.c — loopback HTTP bridge the browser extension talks to.
  *
  * Endpoints (loopback only, DNS-rebinding shielded):
- *   GET  /status/204+boltget     presence probe -> 204 (tokenless)
- *   GET  /ping                   -> 200 "boltget" (tokenless)
+ *   GET  /status/204+dashhaul    presence probe -> 204 (tokenless; legacy boltget/grabstorm probes accepted)
+ *   GET  /ping                   -> 200 "dashhaul" (tokenless)
  *   OPTIONS *                    -> 204 + CORS (preflight)
  *   POST /add                    -> 200 {"ok":true}  (needs token)
  *
  * POST /add body: JSON {url, referrer, name, cookie, size}
- * Auth: "X-BoltGet-Token: <token>" header or ?t=<token> query.
+ * Auth: "X-DashHaul-Token: <token>" header or ?t=<token> query (legacy X-BoltGet-Token accepted).
  *
  * MIT License — (c) 2026 Abad Umair Channa / 3S Verse
  */
@@ -140,7 +140,7 @@ static void SendResponse(SOCKET s, int code, const char *ctype,
         code, rs, ctype ? ctype : "text/plain", blen,
         cors ? "Access-Control-Allow-Origin: *\r\n"
                "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
-               "Access-Control-Allow-Headers: Content-Type, X-BoltGet-Token, X-GrabStorm-Token\r\n"
+               "Access-Control-Allow-Headers: Content-Type, X-DashHaul-Token, X-BoltGet-Token, X-GrabStorm-Token\r\n"
              : "");
     if (n < 0 || n >= (int)sizeof(hdr)) return;
     SendAll(s, hdr, n);
@@ -223,8 +223,8 @@ static long long JsonGetInt(const char *body, const char *key)
 
 static BOOL TokenOk(const char *headers, const char *path)
 {
-    static const char tokenHeader[] = "\r\nX-BoltGet-Token:";
-    static const char tokenHeaderOld[] = "\r\nX-GrabStorm-Token:";   /* pre-rename extension */
+    static const char tokenHeader[] = "\r\nX-DashHaul-Token:";
+    static const char tokenHeaderOld[] = "\r\nX-BoltGet-Token:";     /* pre-rename (BoltGet) extension */
     wchar_t got[128];
     /* header form */
     const char *h = StrIFind(headers, tokenHeader);
@@ -359,12 +359,12 @@ static void HandleConn(SOCKET s)
     }
 
     if (lstrcmpA(method, "GET") == 0 || lstrcmpA(method, "HEAD") == 0) {
-        if (strstr(path, "/status/204+boltget") || strstr(path, "/status/204+grabstorm")) {
+        if (strstr(path, "/status/204+dashhaul") || strstr(path, "/status/204+boltget") || strstr(path, "/status/204+grabstorm")) {
             SendResponse(s, 204, "text/plain", NULL, 0, 1);
             goto done;
         }
         if (strstr(path, "/ping")) {
-            SendResponse(s, 200, "text/plain", "boltget", 7, 1);
+            SendResponse(s, 200, "text/plain", "dashhaul", 8, 1);
             goto done;
         }
         if (strstr(path, "/token")) {

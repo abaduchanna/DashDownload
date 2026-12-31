@@ -1,4 +1,4 @@
-/* BoltGet Downloader — hls.c — HTTP Live Streaming (.m3u8) downloader
+/* DashHaul Downloader — hls.c — HTTP Live Streaming (.m3u8) downloader
  *
  * Master playlist -> highest-bandwidth variant -> media playlist. Segments are
  * fetched by up to N parallel workers into <file>.parts\, decrypted when the

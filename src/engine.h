@@ -1,4 +1,4 @@
-/* BoltGet Downloader — engine.h — multi-segment download engine (WinHTTP)
+/* DashHaul Downloader — engine.h — multi-segment download engine (WinHTTP)
  * Dynamic file segmentation, resume, queue. MIT — (c) 2026 Abad Umair Channa / 3S Verse
  */
 #ifndef GS_ENGINE_H

@@ -9,7 +9,7 @@
 #include <wchar.h>
 #include "util.h"
 
-/* ---------------- settings (HKCU\Software\3SVerse\GrabStorm) ---------------- */
+/* ---------------- settings (HKCU\Software\3SVerse\DashHaul) ---------------- */
 
 void SettingsSetStr(const wchar_t *name, const wchar_t *val)
 {
@@ -241,7 +241,7 @@ BOOL ExtInListW(const wchar_t *url, const wchar_t *list)
     return FALSE;
 }
 
-/* ---------------- one-time migration from the GrabStorm name ---------------- */
+/* ---------------- one-time migration from the BoltGet name ---------------- */
 void MigrateLegacyData(void)
 {
     HKEY k;

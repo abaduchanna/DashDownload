@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
-  <assemblyIdentity version="1.3.0.0" processorArchitecture="*" name="BoltGet" type="win32"/>
-  <description>BoltGet download accelerator</description>
+  <assemblyIdentity version="1.5.0.0" processorArchitecture="*" name="DashHaul" type="win32"/>
+  <description>DashHaul download accelerator</description>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
     <security>
       <requestedPrivileges>

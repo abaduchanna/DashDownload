@@ -1,11 +1,11 @@
 {
   "manifest_version": 2,
-  "name": "BoltGet Downloader",
-  "version": "1.4.0",
-  "description": "Detect and download any video or file with BoltGet Downloader - 32 connections, HLS streams, resume, hover download button.",
+  "name": "DashHaul Downloader",
+  "version": "1.5.0",
+  "description": "Detect and download any video or file with DashHaul Downloader - 32 connections, HLS streams, resume, hover download button.",
   "browser_specific_settings": {
     "gecko": {
-      "id": "boltget@3sverse.com",
+      "id": "dashhaul@3sverse.com",
       "strict_min_version": "115.0"
     }
   },
@@ -44,7 +44,7 @@
     "128": "icons/icon128.png"
   },
   "browser_action": {
-    "default_title": "BoltGet Downloader",
+    "default_title": "DashHaul Downloader",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
